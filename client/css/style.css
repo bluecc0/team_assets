@@ -1,0 +1,495 @@
+/* === 1. 基础样式 === */
+:root {
+    /* 核心色彩系统 - 统一灰度 */
+    --bg-dark: #1e1e1e;      /* 应用背景/最深层 */
+    --bg-panel: #252526;     /* 面板/头部/侧边栏 */
+    --bg-card: #303031;      /* 卡片/模态框 */
+    --bg-input: #3c3c3c;     /* 输入框/悬停态 */
+    --bg-hover: #454546;     /* 强悬停态 */
+    
+    --text-main: #e0e0e0;    /* 主文本 (稍微柔和的白) */
+    --text-sub: #aaaaaa;     /* 副文本 */
+    --text-muted: #777777;   /* 弱文本 */
+    
+    --accent: #3794ff;       /* 提亮色 (稍微明亮一点的蓝) */
+    --accent-hover: #1e70d6;
+    
+    --border: #454545;       /* 统一边框色 */
+    
+    /* 圆角系统 - 统一圆角 */
+    --radius-sm: 4px;        /* 按钮, 输入框, 小标签, 导航项 */
+    --radius-md: 8px;        /* 卡片, 模态框 */
+    /* --radius-lg: 16px;       已移除，确保不再出现大圆角 */
+    
+    /* 阴影 */
+    --shadow-card: 0 2px 5px rgba(0,0,0,0.2);
+    --shadow-modal: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+body {
+    background-color: var(--bg-dark);
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    margin: 0;
+    padding: 0;
+    color: var(--text-main);
+    user-select: none;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* === 2. 头部组件 === */
+.window-header {
+    background: var(--bg-panel); 
+    padding: 8px 12px; 
+    font-size: 11px; 
+    font-weight: 600;
+    display: flex; 
+    justify-content: space-between; 
+    border-bottom: 1px solid var(--border);
+    color: var(--text-main);  
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.toolbar {
+    padding: 12px; 
+    background-color: var(--bg-dark); 
+    display: flex; 
+    gap: 10px;
+    border-bottom: 1px solid var(--border); 
+    align-items: center;
+    flex-shrink: 0;
+}
+
+input {
+    background: var(--bg-input); 
+    border: 1px solid transparent; /* 默认无边框，更现代 */
+    color: var(--text-main);
+    padding: 7px 10px; 
+    border-radius: var(--radius-sm); 
+    flex-grow: 1; 
+    outline: none; 
+    font-size: 12px;
+    transition: all 0.2s;
+}
+input:focus { 
+    background: var(--bg-hover);
+    border-color: var(--accent); 
+}
+
+.btn-primary {
+    background-color: var(--accent); 
+    color: white; 
+    border: none; 
+    padding: 7px 14px;
+    border-radius: var(--radius-sm); 
+    font-size: 12px; 
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.btn-primary:hover { background-color: var(--accent-hover); }
+
+.btn-secondary {
+    background-color: var(--bg-input); 
+    color: var(--text-main); 
+    border: 1px solid var(--border); 
+    padding: 7px 14px;
+    border-radius: var(--radius-sm); 
+    font-size: 12px; 
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.btn-secondary:hover { background-color: var(--bg-hover); }
+
+/* === 导航组件 (重构：文字+下划线 高级风格) === */
+.nav-container {
+    background-color: var(--bg-dark);
+    /* border-bottom: 1px solid var(--border);  移除整个容器的下划线，让 L1 的下划线贴底 */
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: 4px; 
+}
+
+/* 通用导航项样式 */
+.nav-item-base {
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    position: relative; /* 用于伪元素定位 */
+}
+
+/* 一级分类 (大号文字 + 底部下划线) */
+.nav-level-1 {
+    display: flex;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border); /* 分割线在 L1 底部 */
+    background-color: transparent;
+    gap: 24px; /* 增加间距，显得更透气 */
+}
+
+.nav-item-l1 {
+    cursor: pointer;
+    padding: 10px 4px; /* 左右留白少一点，主要靠 gap 撑开 */
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-sub);
+    background-color: transparent;
+    border: none;
+    position: relative;
+}
+
+.nav-item-l1:hover {
+    color: var(--text-main);
+}
+
+.nav-item-l1::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; /* 贴合底部边框 */
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.2s ease;
+}
+
+.nav-item-l1.active {
+    color: white;
+    font-weight: 600;
+}
+
+.nav-item-l1.active::after {
+    transform: scaleX(1);
+}
+
+/* 二级分类 (中号文字 + 底部下划线) */
+.nav-level-2 {
+    display: flex;
+    padding: 10px 12px 0 12px;
+    gap: 20px;
+    overflow-x: auto;
+    white-space: nowrap;
+    border-bottom: 1px solid transparent; /* 预留位置，或者不需要分割线 */
+}
+
+.nav-level-2::-webkit-scrollbar { height: 0; width: 0; }
+
+.nav-item-l2 {
+    cursor: pointer;
+    padding: 6px 2px;
+    font-size: 13px;
+    color: var(--text-sub);
+    background-color: transparent;
+    position: relative;
+}
+
+.nav-item-l2:hover {
+    color: var(--text-main);
+}
+
+.nav-item-l2::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.2s ease;
+    opacity: 0.8; /* 稍微淡一点 */
+}
+
+.nav-item-l2.active {
+    color: white;
+    font-weight: 500;
+}
+
+.nav-item-l2.active::after {
+    transform: scaleX(1);
+}
+
+/* 三级分类 (纯文字，靠颜色区分选中态) */
+.nav-level-3 {
+    display: flex;
+    padding: 8px 12px 8px 12px;
+    gap: 16px;
+    overflow-x: auto;
+    white-space: nowrap;
+    min-height: 26px; 
+    align-items: center;
+}
+
+.nav-level-3::-webkit-scrollbar { height: 0; width: 0; }
+
+.nav-item-l3 {
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-muted); /* 默认更暗 */
+    padding: 4px 0; /* 不需要左右内边距，靠 gap */
+    background: transparent;
+    border: none;
+    transition: color 0.2s;
+}
+
+.nav-item-l3:hover {
+    color: var(--text-main);
+}
+
+.nav-item-l3.active {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-level-3:empty {
+    display: none;
+    padding: 0;
+}
+
+/* === 3. 核心修改：瀑布流布局 (使用 Grid 布局替代 Column 以解决布局混乱) === */
+.waterfall-scroll-wrapper {
+    flex-grow: 1;
+    overflow-y: auto;      
+    overflow-x: hidden;    
+    padding: 10px 12px 12px 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.waterfall-content {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    align-items: flex-start; /* 顶部对齐 */
+}
+
+.waterfall-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0; /* 防止 Flex 子项溢出 */
+}
+
+/* === 4. 模态框样式 === */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px); /* 添加背景模糊，更高级 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+.modal {
+    background: var(--bg-card);
+    width: 500px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-modal);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Admin Log Table Styles */
+#adminLogTable th {
+    color: #888;
+    font-weight: 500;
+    border-bottom: 1px solid #444;
+}
+#adminLogTable td {
+    padding: 8px;
+    border-bottom: 1px solid #2a2a2a;
+    color: #ccc;
+}
+#adminLogTable tr:hover {
+    background: #252525;
+}
+#adminLogTable .log-type-delete { color: #e74c3c; }
+#adminLogTable .log-type-rename { color: #3498db; }
+#adminLogTable .log-type-import { color: #2ecc71; }
+#adminLogTable .log-type-copy { color: #f1c40f; }
+.modal-header {
+    background: var(--bg-panel);
+    padding: 12px 16px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.close-icon {
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text-sub);
+    transition: color 0.2s;
+    line-height: 1;
+}
+.close-icon:hover {
+    color: var(--text-main);
+}
+.modal-body {
+    padding: 20px;
+}
+.form-group {
+    margin-bottom: 16px;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text-sub);
+    font-size: 12px;
+}
+.form-group select {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    padding: 7px;
+    outline: none;
+    box-sizing: border-box; 
+}
+.form-group select:focus {
+    border-color: var(--accent);
+}
+.modal-footer {
+    padding: 12px 16px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-panel);
+}
+.btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+}
+.btn-secondary:hover { 
+    background: var(--bg-hover); 
+    border-color: #666;
+}
+
+/* 滚动条美化 */
+.waterfall-scroll-wrapper::-webkit-scrollbar { width: 6px; }
+.waterfall-scroll-wrapper::-webkit-scrollbar-track { background: transparent; }
+.waterfall-scroll-wrapper::-webkit-scrollbar-thumb { background: #555; border-radius: 3px; }
+.waterfall-scroll-wrapper::-webkit-scrollbar-thumb:hover { background: #666; }
+
+.card {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid transparent; 
+    position: relative;
+    box-shadow: var(--shadow-card);
+    display: flex; 
+    flex-direction: column;
+    cursor: default;
+    transition: transform 0.2s, box-shadow 0.2s;
+    width: 100%; /* 占满列宽 */
+}
+
+.card:hover {
+    /* border-color: var(--accent); */ /* 去掉边框高亮，用阴影和位移表达悬停 */
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+    z-index: 1;
+}
+
+.card-img-wrapper {
+    background: linear-gradient(135deg, #2b2b2b, #383838);
+    display: flex;
+    align-items: flex-start; /* 修正：长图优先显示顶部，而不是居中截断 */
+    justify-content: center;
+    position: relative;
+    overflow: hidden; /* 防止图片溢出圆角 */
+    min-height: 100px; /* 保证没有图片时也有高度 */
+    max-height: 300px; /* 限制最大高度，防止长图过长 */
+}
+.card-img-wrapper img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+    object-position: top; /* 长图优先显示顶部 */
+}
+.card-icon { font-size: 28px; }
+
+.card-info { padding: 10px; }
+.card-title { 
+    font-size: 12px; 
+    color: var(--text-main); 
+    margin-bottom: 6px; 
+    line-height: 1.4; 
+    word-break: break-all;
+    font-weight: 500;
+    
+    /* 限制高度 (3行) */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-height: 4.2em;
+}
+.card-meta { 
+    font-size: 10px; 
+    color: var(--text-muted); 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+}
+
+/* 文件大小标签 */
+.size-tag {
+    background: var(--bg-panel); 
+    padding: 2px 6px; 
+    border-radius: var(--radius-sm);
+    color: var(--text-sub);
+}
+
+/* 悬停按钮组 */
+.card-overlay {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    gap: 8px; opacity: 0; transition: opacity 0.2s;
+}
+.card:hover .card-overlay { opacity: 1; }
+.overlay-btn {
+    width: 80%; padding: 4px 0; border-radius: var(--radius-sm); border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255,255,255,0.1); color: white; font-size: 11px; cursor: pointer; text-align: center;
+}
+.overlay-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+/* 底部状态栏 */
+.status-bar {
+    background: var(--bg-dark); 
+    color: #666; 
+    font-size: 11px;
+    padding: 6px 12px;
+    border-top: 1px solid #111; 
+    display: flex;
+    justify-content: flex-start; /* 左对齐 */
+    gap: 12px; /* 增加间距 */
+    flex-shrink: 0;
+    align-items: center;
+}

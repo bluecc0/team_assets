@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Assets</title>
+    <link rel="icon" href="../icons/icon-normal.png" type="image/png">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+    <!-- 顶部状态栏 -->
+    <div class="window-header">
+        <div>
+            <span>鑫乐纪内部素材库</span>
+            <span id="appVersion" style="font-size: 10px; color: #aaa; margin-left: 5px; font-weight: normal;"></span>
+        </div>
+        <span id="connectionStatus">● Connected</span>
+    </div>
+
+    <!-- 工具栏 -->
+    <div class="toolbar">
+        <div class="search-wrapper" style="flex-grow: 1; display: flex; align-items: center; gap: 8px;">
+            <input type="text" id="searchInput" placeholder="搜索素材...">
+            
+            <!-- 颜色筛选器 -->
+            <div class="color-filter-container" style="position: relative;">
+                <input type="color" id="colorFilterInput" style="visibility: hidden; position: absolute; width: 0; height: 0;">
+                <div id="btnColorFilter" class="btn-secondary" title="按颜色筛选" style="display: flex; align-items: center; justify-content: center; width: 30px; padding: 0; height: 30px;">
+                    <img id="colorIcon" src="../icons/color.png" style="width: 16px; height: 16px;">
+                </div>
+                <!-- 清除颜色的按钮 (默认隐藏) -->
+            <div id="btnClearColor" style="display: none; position: absolute; top: -6px; right: -6px; background: #444; color: #fff; width: 14px; height: 14px; border-radius: 50%; font-size: 10px; align-items: center; justify-content: center; cursor: pointer; border: 1px solid #222;">&times;</div>
+            </div>
+        </div>
+        
+        <button class="btn-primary" id="btnImport">导入</button>
+    </div>
+
+    <!-- 分类标签容器 -->
+    <div class="nav-container">
+        <!-- 一级分类 (Tab) -->
+        <div class="nav-level-1" id="navLevel1">
+            <!-- JS 动态生成 -->
+        </div>
+        
+        <!-- 二级分类 (Pills) -->
+        <div class="nav-level-2" id="navLevel2">
+            <!-- JS 动态生成 -->
+        </div>
+
+        <!-- 三级分类 (Tags) -->
+        <div class="nav-level-3" id="navLevel3">
+            <!-- JS 动态生成 -->
+        </div>
+    </div>
+
+    <!-- 瀑布流容器 (包裹层处理滚动，内层处理布局) -->
+    <div class="waterfall-scroll-wrapper">
+        <div class="waterfall-content" id="grid">
+            <!-- 卡片将由 JS 动态生成 -->
+        </div>
+    </div>
+
+    <!-- 底部信息 -->
+    <div class="status-bar">
+        <span id="itemCount">加载中...</span>
+        <span style="color: #444;">|</span>
+        <span id="serverInfo">正在检测空间...</span>
+    </div>
+
+    <!-- 导入弹窗 -->
+    <div id="importModal" class="modal-overlay" style="display: none;">
+        <div class="modal" style="width: 360px;">
+            <div class="modal-header">
+                <span>导入素材到共享</span>
+                <span class="close-icon" id="btnCloseImportIcon">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>文件名 / Prompt</label>
+                    <input type="text" id="importName" placeholder="输入文件名称">
+                    <textarea id="importPrompt" rows="6" style="display:none; width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #444; background: #222; color: #fff; resize: vertical; font-family: inherit; font-size: 13px; line-height: 1.4; margin-top: 5px;" placeholder="输入 Prompt 提示词..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>一级分类</label>
+                    <select id="importL1"></select>
+                </div>
+                <div class="form-group">
+                    <label>二级分类</label>
+                    <select id="importL2"></select>
+                </div>
+                <div class="form-group" id="groupImportL3">
+                    <label>三级分类</label>
+                    <select id="importL3"></select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="btnConfirmImport">开始导入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 更新提示弹窗 -->
+    <div id="updatePromptModal" class="modal-overlay" style="display: none; z-index: 2100;">
+        <div class="modal" style="width: 320px;">
+            <div class="modal-header">
+                <span id="updateTitle">发现新版本</span>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <p id="updateVersion" style="margin: 0 0 10px 0; font-weight: bold; font-size: 14px; color: var(--accent);">v1.0.1</p>
+                <div id="updateDesc" style="font-size: 12px; color: var(--text-sub); line-height: 1.5; white-space: pre-wrap; background: var(--bg-input); padding: 10px; border-radius: var(--radius-sm);">
+                    修复了一些已知问题。
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="btnUpdateLater">稍后</button>
+                <button class="btn-primary" id="btnUpdateNow">立即更新</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 消息提示弹窗 (替代 Alert) -->
+    <div id="messageModal" class="modal-overlay" style="display: none; z-index: 2000;">
+        <div class="modal" style="max-width: 300px;">
+            <div class="modal-header" id="msgTitle">提示</div>
+            <div class="modal-body" style="padding: 20px; text-align: center;">
+                <p id="msgContent">操作成功</p>
+            </div>
+            <div class="modal-footer" style="justify-content: center;">
+                <button class="btn-primary" id="btnMsgOk">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 重命名/编辑Prompt弹窗 -->
+    <div id="renameModal" class="modal-overlay" style="display: none; z-index: 2000;">
+        <div class="modal" style="width: 450px;">
+            <div class="modal-header">
+                <span>编辑 Prompt (重命名)</span>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div class="form-group">
+                    <label style="display:block; margin-bottom:5px; color:#aaa;">名称 (文件名)</label>
+                    <input type="text" id="renameInput" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #444; background: #222; color: #fff; font-family: inherit; font-size: 13px;">
+                    
+                    <div id="groupRenamePrompt" style="display:none; margin-top: 10px;">
+                        <label style="display:block; margin-bottom:5px; color:#aaa;">Prompt 编辑</label>
+                        <textarea id="renamePromptContent" rows="8" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #444; background: #222; color: #fff; resize: vertical; font-family: inherit; font-size: 13px; line-height: 1.4;"></textarea>
+                    </div>
+
+                    <p style="font-size: 11px; color: #666; margin-top: 5px;">* 修改此内容将重命名文件，特殊字符会被自动替换</p>
+                </div>
+
+                <!-- 快捷工具栏 -->
+                <div style="margin-top: 15px; border-top: 1px solid #333; padding-top: 10px;">
+                    <div style="font-size: 12px; color: #aaa; margin-bottom: 8px; cursor: pointer; user-select: none; display: flex; align-items: center;" id="toggleRegexTools">
+                        <span style="margin-right: 5px;">正则替换工具</span>
+                        <span style="font-size: 10px;">▼</span>
+                    </div>
+                    <div id="regexTools" style="display: none; background: #2a2a2a; padding: 10px; border-radius: 4px;">
+                        <div style="display: flex; gap: 5px; margin-bottom: 5px; align-items: center;">
+                            <span style="font-size: 12px; color: #aaa; white-space: nowrap;">替换引号内容:</span>
+                            <input type="text" id="regexReplace" placeholder="输入新内容..." style="flex: 1; padding: 4px; font-size: 12px; background: #1a1a1a; border: 1px solid #444; color: #ddd;">
+                            <button id="btnRegexApply" class="btn-secondary" style="padding: 4px 8px; font-size: 12px;">执行</button>
+                        </div>
+                        <p style="font-size: 10px; color: #666; margin: 0;">* 将自动替换所有 "..." 引号内的内容，使用“，”划分顺序</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content: flex-end; gap: 10px;">
+                <button class="btn-secondary" id="btnRenameCancel">取消</button>
+                <button class="btn-primary" id="btnRenameConfirm">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认弹窗 -->
+    <div id="deleteModal" class="modal-overlay" style="display: none; z-index: 2000;">
+        <div class="modal" style="max-width: 350px;">
+            <div class="modal-header">
+                <span style="color: #e74c3c;">确认删除</span>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <p id="deleteMsgContent" style="margin-bottom: 10px; font-weight: bold;">确定要删除该素材吗？</p>
+                <p style="font-size: 12px; color: #888;">此操作将永久删除 .psd, .jpg 和 .json 文件，无法撤销。</p>
+            </div>
+            <div class="modal-footer" style="justify-content: flex-end; gap: 10px;">
+                <button class="btn-secondary" id="btnDeleteCancel">取消</button>
+                <button class="btn-primary" id="btnDeleteConfirm" style="background-color: #e74c3c; border-color: #c0392b;">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 管理面板弹窗 (隐藏) -->
+    <div id="adminModal" class="modal-overlay" style="display: none; z-index: 3000;">
+        <div class="modal" style="width: 900px; max-width: 95vw; height: 80vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <h3>系统操作日志 (Admin)</h3>
+                <span class="modal-close" id="btnAdminClose">&times;</span>
+            </div>
+            <div class="modal-body" style="flex: 1; overflow: hidden; padding: 0;">
+                <div style="padding: 15px; background: #222; border-bottom: 1px solid #333; display: flex; gap: 10px;">
+                    <button class="btn-secondary" id="btnAdminRefresh">刷新日志</button>
+                    <span id="adminLogPath" style="color: #666; font-size: 12px; align-self: center; margin-left: auto;">日志存储路径: _SystemLogs</span>
+                </div>
+                <div style="height: calc(100% - 60px); overflow-y: auto; padding: 15px;">
+                    <table id="adminLogTable" style="width: 100%; border-collapse: collapse; font-size: 12px; color: #ddd;">
+                        <thead>
+                            <tr style="background: #333; text-align: left;">
+                                <th style="padding: 8px;">时间</th>
+                                <th style="padding: 8px;">用户 (主机)</th>
+                                <th style="padding: 8px;">操作类型</th>
+                                <th style="padding: 8px;">详情</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminLogList">
+                            <!-- 日志内容 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 缓存清理弹窗 -->
+    <div id="cleanModal" class="modal-overlay" style="display: none; z-index: 3100;">
+        <div class="modal" style="width: 400px;">
+            <div class="modal-header">
+                <h3>缓存管理</h3>
+                <span class="modal-close" id="btnCleanClose">&times;</span>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 14px; color: #aaa; margin-bottom: 5px;">当前缓存占用</div>
+                    <div id="cacheSizeDisplay" style="font-size: 24px; font-weight: bold; color: #fff;">Calculating...</div>
+                </div>
+                
+                <div style="background: #222; padding: 10px; border-radius: 4px; font-size: 12px; color: #888; margin-bottom: 20px; word-break: break-all;">
+                    <div style="margin-bottom: 4px;">缓存路径:</div>
+                    <div id="cachePathDisplay">...</div>
+                </div>
+
+                <div style="font-size: 12px; color: #666; line-height: 1.5;">
+                    <p>• 缓存用于加速局域网内的图片预览加载。</p>
+                    <p>• 系统会自动管理缓存大小 (上限 2GB)，超过时自动清理旧文件。</p>
+                    <p>• 您也可以手动一键清空所有缓存。</p>
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content: center;">
+                <button class="btn-primary" id="btnClearCache" style="background-color: #e74c3c; border-color: #c0392b; width: 100%;">一键清除所有缓存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本引用 -->
+    <script src="./js/CSInterface.js"></script>
+    <script src="./js/io.js"></script>
+    <script src="./js/updater.js"></script>
+    <script src="./js/main.js"></script>
+    <script src="./js/fix_colors.js"></script>
+</body>
+</html>
